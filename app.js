@@ -8260,7 +8260,6 @@ if (typeof window !== 'undefined') {
   window.getSelectiveOptionState = getSelectiveOptionState;
   window.getOptionKey = getOptionKey;
   window.toggleSelectiveTrans = toggleSelectiveTrans;
-  window.KANSO_TRACKS = KANSO_TRACKS;
   window.getCandidateProfile = getCandidateProfile;
   window.saveCandidateProfile = saveCandidateProfile;
   window.resetSelectiveTranslationOverrides = resetSelectiveTranslationOverrides;
@@ -8469,6 +8468,7 @@ const KANSO_TRACKS = {
     officialUrl: 'https://www.jpf.go.jp/jft-basic/'
   }
 };
+if (typeof window !== 'undefined') window.KANSO_TRACKS = KANSO_TRACKS;
 
 const DEFAULT_CANDIDATE_PROFILE = {
   name: 'Kandidat KANSO',
