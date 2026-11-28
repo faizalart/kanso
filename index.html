@@ -33,13 +33,29 @@
     window.addEventListener('error', function (e) {
       console.error('Global error:', e);
 
-      if (document.body) document.body.classList.remove('landing-mode');
+      var body = document.body;
       var landing = document.getElementById('kanso-landing');
-      if (landing) landing.hidden = true;
       var app = document.getElementById('app');
-      if (app) app.hidden = false;
-      var view = document.getElementById('view');
+      var isLanding = Boolean(body && body.classList.contains('landing-mode')) || Boolean(app && app.hidden);
 
+      if (isLanding) {
+        if (app) app.hidden = true;
+        if (landing) landing.hidden = false;
+        if (landing && !document.getElementById('landing-error-notice')) {
+          var host = landing.querySelector('.kanso-landing-main') || landing;
+          var notice = document.createElement('div');
+          notice.id = 'landing-error-notice';
+          notice.className = 'landing-error-notice';
+          notice.setAttribute('role', 'alert');
+          notice.innerHTML =
+            '<p>Terjadi kendala saat memuat modul aplikasi.</p>' +
+            '<button type="button" class="action" onclick="location.reload()">Muat Ulang</button>';
+          host.appendChild(notice);
+        }
+        return;
+      }
+
+      var view = document.getElementById('view');
       if (
         view &&
         !view.querySelector('.stats-grid') &&

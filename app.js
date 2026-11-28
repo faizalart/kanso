@@ -8293,7 +8293,7 @@ const SWIPE_CONFIG = Object.freeze({
   THRESHOLD_PX: 70,
   MAX_DURATION_MS: 800,
   DOMINANCE_RATIO: 1.5,
-  EXEMPT_PAGES: Object.freeze(['exam', 'result', 'review'])
+  EXEMPT_PAGES: Object.freeze(['landing', 'exam', 'result', 'review'])
 });
 
 function getAdjacentMainTab(currentPage, direction) {

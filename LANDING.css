@@ -453,6 +453,25 @@ body.exam-mode #kanso-landing {
   outline-offset: 4px;
 }
 
+#kanso-landing .landing-error-notice {
+  margin-top: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--landing-line);
+  background: #ffffff;
+  color: var(--landing-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#kanso-landing .landing-error-notice p {
+  margin: 0;
+  color: #555555;
+}
+
 @media (max-width: 560px) {
   #kanso-landing .kanso-landing-main {
     width: min(100% - 32px, 440px);
