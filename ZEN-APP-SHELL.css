@@ -8,34 +8,46 @@
 /* --------------------------------------------------------------------------
    1. Design Tokens & Root Non-CBT Scope (High-Contrast Ivory Stage)
    -------------------------------------------------------------------------- */
-html:has(body:not(.exam-mode)) {
-  background-color: #f6f4ef;
+html:has(body:not(.exam-mode):not(.landing-mode)) {
+  background-color: #faf9f5;
+  overflow-x: hidden;
 }
 
 body:not(.exam-mode) {
-  /* Core Surfaces & Canvas (Warm Ivory / Alabaster Foundation) */
-  --zen-bg: #f6f4ef;
-  --zen-ivory-stage: #f8f7f3;
-  --zen-surface: rgba(251, 250, 246, 0.78);
-  --zen-surface-elevated: rgba(255, 255, 255, 0.90);
+  overflow-x: hidden;
+  /* Canvas & Atmospheric Surfaces (Warm Ivory / Zen White Baseline) */
+  --zen-bg: #faf9f5;
+  --zen-surface: rgba(255, 255, 255, 0.86);
   --zen-surface-solid: #ffffff;
-  --zen-subtle: rgba(244, 242, 236, 0.84);
+  --zen-surface-subtle: rgba(245, 244, 239, 0.70);
+  --zen-ivory-stage: #faf9f5;
+  --zen-surface-elevated: rgba(255, 255, 255, 0.92);
+  --zen-subtle: rgba(245, 244, 239, 0.75);
 
   /* High-Contrast Charcoal Typography (WCAG AAA/AA Verified) */
-  --zen-ink: #111315;          /* 18.4:1 on #f8f7f3 */
-  --zen-ink-soft: #22262a;     /* 14.9:1 on #f8f7f3 */
-  --zen-muted: #4a4e54;        /* 8.1:1 on #f8f7f3 */
-  --zen-muted-subtle: #5c6066; /* 6.1:1 on #f8f7f3 */
+  --zen-ink: #171717;          /* Primary charcoal typography */
+  --zen-ink-soft: #22262a;     /* Secondary charcoal */
+  --zen-muted: #4a4a45;        /* Secondary metadata & labels */
+  --zen-muted-subtle: #5c6066; /* Caption metadata */
 
   /* Deliberate Accents & Hairline Separators */
-  --zen-accent: #111315;       /* Charcoal active inversion for pills/glider */
-  --zen-accent-brand: #3c5918; /* Botanical industrial green for primary launch */
-  --zen-accent-hover: #2e4512;
-  --zen-danger: #9e2a2b;
-  --zen-danger-bg: #fdf5f5;
-  --zen-line: rgba(17, 19, 21, 0.11);
-  --zen-line-strong: rgba(17, 19, 21, 0.20);
-  --zen-line-ink: rgba(17, 19, 21, 0.85);
+  --zen-accent: #4a6720;       /* Muted sage/olive for primary actions */
+  --zen-accent-brand: #4a6720;
+  --zen-accent-hover: #3b5319;
+  --zen-accent-subtle: #f0f4ea;
+  --zen-danger: #9e2a2b;       /* Restrained crimson for destructive actions */
+  --zen-danger-bg: #fdf2f2;
+  --zen-danger-subtle: #fdf2f2;
+  --zen-warn: #b87333;         /* Amber for flags & warnings */
+  --zen-warn-subtle: #fcf6ee;
+  --zen-line: #dfdfd9;         /* Soft hairline row separator */
+  --zen-line-strong: #c8c8c0;
+  --zen-line-ink: #171717;
+  --zen-sidebar-width: 188px;
+  --zen-topbar-height: 52px;
+  --zen-radius-sm: 3px;
+  --zen-radius-md: 6px;
+  --zen-transition: 0.12s ease;
 
   /* Layout Axis, Radii & Motion Tokens (Adapted from Reference) */
   --zen-gutter: clamp(20px, 4.2vw, 68px);
@@ -88,8 +100,8 @@ body:not(.exam-mode)::before {
   background-image: url('./assets/zen-warrior-bg.png');
   background-repeat: no-repeat;
   background-size: cover;
-  /* Frames the Japanese food factory production line and Hinomaru flag on the right while anchoring the left stage */
-  background-position: 62% 52%;
+  /* Atmospheric Zen focal points: Desktop 32% 66% anchors meditating warrior on cliff */
+  background-position: 32% 66%;
   transform: translateZ(0);
 }
 
@@ -120,12 +132,28 @@ body:not(.exam-mode)::after {
     );
 }
 
-/* Strict CBT Kill-Switch: Guarantee zero background/overlay leakage during active CBT exam */
+/* Strict CBT & Landing Kill-Switch: Guarantee zero background/overlay or shell leakage */
 body.exam-mode::before,
-body.exam-mode::after {
+body.exam-mode::after,
+body.landing-mode::before,
+body.landing-mode::after {
   content: none !important;
   display: none !important;
   background: none !important;
+}
+
+body.exam-mode .app-shell,
+body.exam-mode .sidebar,
+body.exam-mode .topbar,
+body.exam-mode .sidebar-backdrop,
+body.exam-mode .mobile-drawer,
+body.landing-mode #app,
+body.landing-mode .app-shell,
+body.landing-mode .sidebar,
+body.landing-mode .topbar,
+body.landing-mode .sidebar-backdrop,
+body.landing-mode .mobile-drawer {
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -182,13 +210,16 @@ body:not(.exam-mode) .sidebar .brand {
 body:not(.exam-mode) .sidebar .brand-mark {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--zen-ink);
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-shadow: none;
   overflow: hidden;
   padding: 0;
@@ -236,6 +267,7 @@ body:not(.exam-mode) .sidebar .main-nav {
 body:not(.exam-mode) .sidebar .nav-item {
   position: relative;
   height: var(--zen-hub-height);
+  min-height: 44px;
   padding: 0 2px;
   border: 0 !important;
   border-radius: 0;
@@ -599,6 +631,33 @@ body:not(.exam-mode) .hd-btn-ghost:hover:not(:disabled) {
   color: var(--zen-ink);
 }
 
+body:not(.exam-mode) .hd-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  font-family: var(--zen-font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zen-ink-soft);
+  background: transparent;
+  border: 1px solid var(--zen-line-strong);
+  border-radius: var(--zen-radius-pill);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    color 0.16s var(--zen-ease),
+    background-color 0.16s var(--zen-ease),
+    border-color 0.16s var(--zen-ease);
+}
+
+body:not(.exam-mode) .hd-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: var(--zen-ink);
+  color: var(--zen-ink);
+}
+
 /* Row-level Action Pills (Used in Package Ledger, Question List & History) */
 body:not(.exam-mode) .hd-row-btn {
   display: inline-flex;
@@ -717,40 +776,81 @@ body:not(.exam-mode) .hd-text-danger:hover {
 
 @media (max-width: 900px) {
   body:not(.exam-mode)::before {
-    background-position: 54% 56%;
+    background-position: 29% 68%;
   }
 
-  body:not(.exam-mode) #sidebar-brand-title {
-    display: none;
-  }
-
+  /* Off-canvas mobile navigation drawer */
   body:not(.exam-mode) .sidebar {
-    gap: 18px;
-    padding-right: calc(var(--zen-gutter) + 152px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    height: 100vh;
+    z-index: 100;
+    background: #faf9f5;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+    transform: translateX(-100%);
+    transition: transform 0.24s var(--zen-ease);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
   }
 
-  body:not(.exam-mode) .sidebar .main-nav {
-    gap: 18px;
-    overflow-x: auto;
-    scrollbar-width: none;
+  body:not(.exam-mode) #sidebar.sidebar-open,
+  body:not(.exam-mode) .sidebar.sidebar-open {
+    transform: translateX(0) !important;
   }
 
-  body:not(.exam-mode) .sidebar .main-nav::-webkit-scrollbar {
-    display: none;
+  body:not(.exam-mode) .sidebar .sidebar-bottom {
+    display: flex;
+  }
+
+  body:not(.exam-mode) .main-area {
+    margin-left: 0 !important;
+    padding-top: var(--zen-topbar-height, 52px);
+  }
+
+  body:not(.exam-mode) .topbar {
+    left: 0 !important;
+    padding: 0 16px;
+    height: var(--zen-topbar-height, 52px);
+  }
+
+  /* Mobile hamburger button */
+  body:not(.exam-mode) #mobile-menu {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--zen-line);
+    border-radius: var(--zen-radius-md, 6px);
+    background: rgba(255, 255, 255, 0.90);
+    color: var(--zen-ink);
+    font-size: 18px;
+    cursor: pointer;
+    margin-right: 8px;
   }
 
   body:not(.exam-mode) .page-content {
-    padding: 40px var(--zen-gutter) 72px;
+    padding: 32px 16px 72px;
+  }
+
+  body:not(.exam-mode) #sidebar.sidebar-open ~ .sidebar-backdrop,
+  body:not(.exam-mode) .sidebar.sidebar-open + .sidebar-backdrop {
+    display: block !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
   }
 }
 
 @media (max-width: 680px) {
-  body:not(.exam-mode) {
-    --zen-hub-height: 98px;
-  }
-
   body:not(.exam-mode)::before {
-    background-position: 34% 58%;
+    background-position: 27% 72%;
   }
 
   body:not(.exam-mode)::after {
@@ -764,74 +864,14 @@ body:not(.exam-mode) .hd-text-danger:hover {
       );
   }
 
-  /* Two-row compact Top Hub on mobile: Row 1 = Brand + Language Pill, Row 2 = Full 5-Tab Glider Ribbon */
-  body:not(.exam-mode) .sidebar {
-    height: var(--zen-hub-height);
-    padding: 10px 16px 0;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    gap: 4px;
-    background: rgba(248, 247, 243, 0.94);
-  }
-
-  body:not(.exam-mode) .sidebar .brand {
-    height: 38px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  body:not(.exam-mode) #sidebar-brand-title {
-    display: block;
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
-  }
-
-  body:not(.exam-mode) .sidebar .sidebar-bottom {
+  body:not(.exam-mode) .topbar .local-chip {
     display: none;
   }
 
-  body:not(.exam-mode) .topbar {
-    top: 8px;
-    right: 16px;
-    height: 40px;
+  body:not(.exam-mode) .page-content {
+    padding: 24px 14px 64px;
   }
-
-  body:not(.exam-mode) #global-lang-select.lang-select {
-    min-height: 34px !important;
-    height: 34px !important;
-    min-width: 48px !important;
-    padding: 0 18px 0 8px !important;
-    font-size: 15px !important;
-  }
-
-  body:not(.exam-mode) .sidebar .main-nav {
-    width: 100%;
-    height: 46px;
-    display: flex;
-    align-items: stretch;
-    gap: 2px;
-    border-top: 1px solid var(--zen-line);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding: 0 4px;
-  }
-
-  body:not(.exam-mode) .sidebar .main-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  body:not(.exam-mode) .sidebar .nav-item {
-    height: 46px;
-    min-height: 44px;
-    padding: 0 4px;
-    font-size: 12px;
-    text-align: center;
-    justify-content: center;
-  }
+}
 
   body:not(.exam-mode) .page-content {
     padding: 28px 16px 64px;
@@ -1456,4 +1496,29 @@ body.hide-furigana .kotoba-ruby rt {
   background: #ecfccb;
   border-color: #446616;
   color: #365314;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Drawer Backdrop
+   -------------------------------------------------------------------------- */
+body:not(.exam-mode) .sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 19, 21, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--zen-ease);
+}
+
+@media (max-width: 680px) {
+  body:not(.exam-mode) #sidebar.sidebar-open ~ .sidebar-backdrop,
+  body:not(.exam-mode) .sidebar.sidebar-open + .sidebar-backdrop {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

@@ -4,34 +4,40 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes" />
-  <meta name="theme-color" content="#25364a" />
-  <meta name="description" content="SSW PM Mock Test by Faiz: Simulator ujian mandiri 特定技能1号・飲食料品製造業 (食品製造) dengan bank soal lokal dan mode offline." />
+  <meta name="theme-color" content="#faf9f5" />
+  <meta name="description" content="KANSO. Focus on what matters. Platform pembelajaran dan ujian terpadu JFT-Basic A2 dan SSW Food Manufacturing." />
 
-  <title>SSW PM Mock Test by Faiz: 特定技能1号・飲食料品製造業</title>
+  <title>KANSO. Focus on what matters.</title>
 
   <!-- ICON & MANIFEST -->
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=ssw18" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./hasbulla-192.png?v=ssw18" />
-  <link rel="shortcut icon" type="image/png" href="./favicon.png?v=ssw18" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./hasbulla-192.png?v=ssw18" />
-  <link rel="manifest" href="./manifest.webmanifest?v=ssw18" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=ssw44" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./hasbulla-192.png?v=ssw44" />
+  <link rel="shortcut icon" type="image/png" href="./favicon.png?v=ssw44" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./hasbulla-192.png?v=ssw44" />
+  <link rel="manifest" href="./manifest.webmanifest?v=ssw44" />
 
   <!-- CSS UTAMA -->
-  <link rel="stylesheet" href="./styles.css?v=ssw28" />
+  <link rel="stylesheet" href="./styles.css?v=ssw44" />
 
   <!-- CSS TAMBAHAN -->
   <link rel="stylesheet" href="./CSV-IMPORT-STYLES.css?v=ssw3" />
   <link rel="stylesheet" href="./RICH-HTML-STYLES.css?v=ssw3" />
-  <link rel="stylesheet" href="./QUESTION-EDITOR-UPDATES.css?v=ssw28" />
-  <link rel="stylesheet" href="./ZEN-APP-SHELL.css?v=ssw28" />
-  <link rel="stylesheet" href="./HOME-DASHBOARD.css?v=ssw28" />
-  <link rel="stylesheet" href="./ZEN-PAGES.css?v=ssw28" />
+  <link rel="stylesheet" href="./QUESTION-EDITOR-UPDATES.css?v=ssw44" />
+  <link rel="stylesheet" href="./ZEN-APP-SHELL.css?v=ssw44" />
+  <link rel="stylesheet" href="./HOME-DASHBOARD.css?v=ssw44" />
+  <link rel="stylesheet" href="./ZEN-PAGES.css?v=ssw44" />
+  <link rel="stylesheet" href="./LANDING.css?v=ssw44" />
 
   <!-- GLOBAL ERROR HANDLER -->
   <script>
     window.addEventListener('error', function (e) {
       console.error('Global error:', e);
 
+      if (document.body) document.body.classList.remove('landing-mode');
+      var landing = document.getElementById('kanso-landing');
+      if (landing) landing.hidden = true;
+      var app = document.getElementById('app');
+      if (app) app.hidden = false;
       var view = document.getElementById('view');
 
       if (
@@ -57,16 +63,112 @@
   </script>
 </head>
 
-<body>
-  <div id="app" class="app-shell">
+<body class="landing-mode">
+  <!-- KANSO LANDING PAGE (Default Entry Point) -->
+  <div id="kanso-landing" class="kanso-landing" role="region" aria-label="KANSO.">
+    <div class="kanso-landing-main">
+      <header>
+        <h1 class="brand">KANSO.</h1>
+        <p class="tagline">Focus on what matters.</p>
+      </header>
+
+      <section class="landing-view" id="landing-view">
+        <nav class="tracks" aria-label="Pilih jalur">
+          <button class="track" id="open-jft" type="button" aria-label="Buka menu JFT" aria-expanded="false" aria-controls="jft-view">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M5 8.5h26v18H17l-7 5v-5H5z"/>
+              <path d="M13 15v5m5-5v5m5-5v5"/>
+            </svg>
+            <span>JFT</span>
+          </button>
+          <button class="track" id="open-ssw" type="button" data-landing-page="home" aria-label="SSW">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M4 13h28L18 5 4 13Z"/>
+              <path d="M7 17h22M9 17v14m18-14v14M7 22h22M12 31h-5m22 0h-5"/>
+            </svg>
+            <span>SSW</span>
+          </button>
+        </nav>
+      </section>
+
+      <section class="jft-view" id="jft-view" aria-label="Menu JFT" hidden>
+        <div class="jft-head">
+          <button class="back" id="back-home" type="button" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+          </button>
+          <h2>JFT</h2>
+          <span aria-hidden="true"></span>
+        </div>
+        <nav class="menu-list" aria-label="Menu JFT">
+          <button class="menu-link" id="open-mock-test" type="button"><span>Mock Test</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          <button class="menu-link is-unavailable" type="button" data-jft-unavailable="Bank Soal" aria-disabled="true"><span>Bank Soal</span><span class="menu-link-meta"><span class="menu-link-note">Segera hadir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
+          <button class="menu-link is-unavailable" type="button" data-jft-unavailable="Study List" aria-disabled="true"><span>Study List</span><span class="menu-link-meta"><span class="menu-link-note">Segera hadir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
+          <button class="menu-link is-unavailable" type="button" data-jft-unavailable="Riwayat" aria-disabled="true"><span>Riwayat</span><span class="menu-link-meta"><span class="menu-link-note">Segera hadir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
+          <button class="menu-link" type="button" data-landing-page="profile"><span>Profil &amp; Pengaturan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        </nav>
+      </section>
+
+      <section class="jft-view" id="mock-test-view" aria-label="Tema Mock Test JFT" hidden>
+        <div class="jft-head">
+          <button class="back" id="back-jft" type="button" aria-label="Kembali ke menu JFT">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+          </button>
+          <h2>MOCK TEST</h2>
+          <span aria-hidden="true"></span>
+        </div>
+        <nav class="menu-list" aria-label="Tema Mock Test JFT">
+          <a class="menu-link" href="https://forms.gle/S4E58MVqwYRSJW998" target="_blank" rel="noopener noreferrer"><span>BYOUIN</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/orkShhVJWXcyijRY9" target="_blank" rel="noopener noreferrer"><span>JITENSHA</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/7EDdE2yyotxXVq3r6" target="_blank" rel="noopener noreferrer"><span>KUTSHUSHITA</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/bWWhGeybE9BJWaPs7" target="_blank" rel="noopener noreferrer"><span>HATARAKIMASU</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/mrowJC2qgA1HDKVM9" target="_blank" rel="noopener noreferrer"><span>KAWAI</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/AEMq1BrCpw82275t5" target="_blank" rel="noopener noreferrer"><span>KUDAMONO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/Jqa3mHjQJjRZzNch9" target="_blank" rel="noopener noreferrer"><span>KUROI</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/oDa9WfzF8v7VY8617" target="_blank" rel="noopener noreferrer"><span>OKIMASU</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/K24HBGTCEohB8HRd6" target="_blank" rel="noopener noreferrer"><span>SAIFU</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="menu-link" href="https://forms.gle/DZHzcUVTRX8gs1dG9" target="_blank" rel="noopener noreferrer"><span>ZANGYOU</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </nav>
+      </section>
+
+      <div class="actions">
+        <button class="action primary" type="button" data-landing-auth="Login" aria-disabled="true">Login</button>
+        <button class="action" type="button" data-landing-auth="Register" aria-disabled="true">Register</button>
+      </div>
+
+      <div class="social-dock">
+        <button class="social-toggle" id="social-toggle" type="button"
+          aria-label="Buka kontak" aria-expanded="false" aria-controls="social-links" title="Contact">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7.2 3.8 9.6 3.3l2 4.8-2.1 1.5a14.2 14.2 0 0 0 4.9 4.9l1.5-2.1 4.8 2-.5 2.4a2.2 2.2 0 0 1-2.4 1.7A15.9 15.9 0 0 1 5.5 6.2a2.2 2.2 0 0 1 1.7-2.4Z"/>
+          </svg>
+        </button>
+        <div class="social-links" id="social-links" role="group" aria-label="Tautan sosial" hidden>
+          <button class="social-item" type="button" data-social="personalWhatsApp" aria-label="WhatsApp pribadi" title="WhatsApp pribadi" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4A8 8 0 1 1 20 11.6Z"/><path d="M9 8.5c.3 2.7 2 4.4 4.7 5.2l1.2-1.2 2 .9c-.2 1.1-1.1 1.8-2.2 1.8-3.8-.3-7.4-3.9-7.7-7.7 0-1.1.7-2 1.8-2.2l.9 2L9 8.5Z"/></svg>
+          </button>
+          <button class="social-item" type="button" data-social="communityWhatsApp" aria-label="WhatsApp Community" title="WhatsApp Community" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 11.2a3 3 0 1 0-2.8-4"/><path d="M18 18.5c0-2.1-1.8-3.8-4-3.8M8.5 11.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M2.8 18.5c0-2.3 2.5-4.1 5.7-4.1s5.7 1.8 5.7 4.1v1H2.8v-1Z"/></svg>
+          </button>
+          <button class="social-item" type="button" data-social="instagram" aria-label="Instagram" title="Instagram" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.7" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="social-item" type="button" data-social="youtube" aria-label="YouTube" title="YouTube" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell" hidden>
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="sidebar">
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi KANSO">
       <div class="brand">
-        <div class="brand-mark"><img src="./favicon.png?v=ssw18" alt="SSW PM Icon" width="28" height="28" /></div>
+        <div class="brand-mark" aria-hidden="true">K</div>
         <div>
-          <strong id="sidebar-brand-title">SSW PM MOCK TEST</strong>
-          <small id="sidebar-brand-sub">BY FAIZ · 飲食料品製造業</small>
+          <strong id="sidebar-brand-title">KANSO.</strong>
+          <small id="sidebar-brand-sub">Focus on what matters.</small>
         </div>
       </div>
 
@@ -78,7 +180,7 @@
 
         <button class="nav-item" data-page="setup">
           <span class="nav-icon">▣</span>
-          <span data-i18n="navSetup">Mock Test</span>
+          <span data-i18n="navSetup">Mulai Ujian</span>
         </button>
 
         <button class="nav-item" data-page="bank">
@@ -86,18 +188,23 @@
           <span data-i18n="navBank">Bank Soal</span>
         </button>
 
-        <button class="nav-item" data-page="history">
-          <span class="nav-icon">◷</span>
-          <span data-i18n="navHistory">Riwayat</span>
-        </button>
-
-                <button class="nav-item" data-page="study">
+        <button class="nav-item" data-page="study">
           <span class="nav-icon">🔖</span>
           <span data-i18n="navStudy">Study List</span>
           <span class="nav-badge is-zero" id="nav-study-badge">0</span>
         </button>
 
-<button class="nav-item" data-page="backup">
+        <button class="nav-item" data-page="history">
+          <span class="nav-icon">◷</span>
+          <span data-i18n="navHistory">Riwayat</span>
+        </button>
+
+        <button class="nav-item" data-page="profile">
+          <span class="nav-icon">👤</span>
+          <span data-i18n="navProfile">Profil</span>
+        </button>
+
+        <button class="nav-item" data-page="backup">
           <span class="nav-icon">⇅</span>
           <span data-i18n="navBackup">Backup</span>
         </button>
@@ -112,6 +219,7 @@
         <p id="sidebar-disclaimer"></p>
       </div>
     </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
     <!-- MAIN CONTENT -->
     <main class="main-area">
@@ -214,6 +322,6 @@
        Interactive user-facing attribution is mounted in the Exam Settings Modal (⚙). -->
 
   <!-- MAIN JAVASCRIPT -->
-  <script type="module" src="./app.js?v=ssw41"></script>
+  <script type="module" src="./app.js?v=ssw44"></script>
 </body>
 </html>

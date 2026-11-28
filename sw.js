@@ -1,21 +1,21 @@
-const CACHE_NAME = 'ssw-pm-mock-test-shell-v42';
+const CACHE_NAME = 'ssw-pm-mock-test-shell-v44';
 
 const CORE = [
   './',
   './index.html',
 
-  './styles.css?v=ssw28',
+  './styles.css?v=ssw44',
   './CSV-IMPORT-STYLES.css?v=ssw3',
   './RICH-HTML-STYLES.css?v=ssw3',
-  './QUESTION-EDITOR-UPDATES.css?v=ssw28',
-  './ZEN-APP-SHELL.css?v=ssw28',
-  './HOME-DASHBOARD.css?v=ssw28',
-  './ZEN-PAGES.css?v=ssw28',
+  './QUESTION-EDITOR-UPDATES.css?v=ssw44',
+  './ZEN-APP-SHELL.css?v=ssw44',
+  './HOME-DASHBOARD.css?v=ssw44',
+  './ZEN-PAGES.css?v=ssw44',
+  './LANDING.css?v=ssw44',
 
   './assets/zen-warrior-bg.png',
 
-  './app.js?v=ssw41',
-  './app.js?v=ssw41',
+  './app.js?v=ssw44',
   './seed-data.js?v=ssw3',
   './db.js?v=ssw3',
   './utils.js?v=ssw3',
@@ -64,12 +64,12 @@ const CORE = [
   './data/sharedKotobaDictionary.json',
   './data/kotobaMapping.json',
 
-  './manifest.webmanifest?v=ssw18',
-  './favicon.png?v=ssw18',
+  './manifest.webmanifest?v=ssw44',
+  './favicon.png?v=ssw44',
   './favicon.png',
   './hasbulla-192.png',
   './hasbulla-512.png',
-  './icon.svg?v=ssw18',
+  './icon.svg?v=ssw44',
   './icon.svg'
 ];
 

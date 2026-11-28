@@ -1,0 +1,547 @@
+/* ==========================================================================
+   LANDING.css — KANSO Landing Page (Strictly Isolated to body.landing-mode)
+   Based on prototypes/kanso-landing-social-menu-linked.html
+   Active CBT Exam Screen (body.exam-mode) and SSW App Shell are 100% isolated.
+   ========================================================================== */
+
+html:has(body.landing-mode) {
+  background: #ffffff !important;
+  overflow-x: hidden;
+}
+
+body.landing-mode {
+  --landing-ink: #111111;
+  --landing-muted: #777777;
+  --landing-line: rgba(17, 17, 17, 0.16);
+  --landing-paper: #ffffff;
+  color-scheme: light;
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: hidden;
+  background: #ffffff !important;
+  color: var(--landing-ink);
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.landing-mode::before,
+body.landing-mode::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+body.landing-mode #app,
+body.landing-mode #app.app-shell,
+body.landing-mode .sidebar,
+body.landing-mode .topbar,
+body.landing-mode .sidebar-backdrop {
+  display: none !important;
+}
+
+body:not(.landing-mode) #kanso-landing,
+body.exam-mode #kanso-landing {
+  display: none !important;
+}
+
+#kanso-landing,
+#kanso-landing *,
+#kanso-landing *::before,
+#kanso-landing *::after {
+  box-sizing: border-box;
+}
+
+#kanso-landing [hidden] {
+  display: none !important;
+}
+
+#kanso-landing .kanso-landing-main {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 40px, 760px);
+  min-height: 100svh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 0;
+  text-align: center;
+}
+
+#kanso-landing .brand {
+  margin: 0;
+  font-size: clamp(42px, 5.3vw, 66px);
+  line-height: 1;
+  letter-spacing: 0.17em;
+  font-weight: 600;
+  padding-left: 0.17em;
+  color: var(--landing-ink);
+}
+
+#kanso-landing .tagline {
+  margin: 17px 0 0;
+  color: #555555;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  font-weight: 400;
+}
+
+#kanso-landing .landing-view,
+#kanso-landing .jft-view {
+  width: min(100%, 510px);
+  margin-top: clamp(48px, 8vh, 76px);
+}
+
+#kanso-landing .tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin-top: 0;
+  border-top: 1px solid var(--landing-line);
+  border-bottom: 1px solid var(--landing-line);
+}
+
+#kanso-landing .track {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 13px;
+  color: var(--landing-ink);
+  text-decoration: none;
+  transition: background-color 0.25s ease, opacity 0.25s ease;
+  outline-offset: -4px;
+}
+
+#kanso-landing .track + .track {
+  border-left: 1px solid var(--landing-line);
+}
+
+#kanso-landing .track:hover {
+  background: rgba(0, 0, 0, 0.035);
+}
+
+#kanso-landing .track svg {
+  width: 34px;
+  height: 34px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#kanso-landing .track span {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.19em;
+  padding-left: 0.19em;
+}
+
+#kanso-landing .jft-view {
+  width: min(100%, 510px);
+  animation: kanso-menu-enter 0.32s ease both;
+}
+
+@keyframes kanso-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#kanso-landing .jft-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+#kanso-landing .jft-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  color: var(--landing-ink);
+}
+
+#kanso-landing .back {
+  justify-self: start;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--landing-ink);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#kanso-landing .back:hover {
+  opacity: 1;
+  transform: translateX(-2px);
+}
+
+#kanso-landing .back svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#kanso-landing .menu-list {
+  border-top: 1px solid var(--landing-line);
+  max-height: min(58vh, 590px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, 0.24) transparent;
+}
+
+#kanso-landing .menu-link {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--landing-line);
+  color: var(--landing-ink);
+  background: transparent;
+  text-decoration: none;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  transition: padding 0.2s ease, background 0.2s ease;
+}
+
+#kanso-landing .menu-link:hover {
+  padding-left: 16px;
+  background: rgba(0, 0, 0, 0.025);
+}
+
+#kanso-landing .menu-link.is-unavailable {
+  color: var(--landing-muted);
+}
+
+#kanso-landing .menu-link.is-unavailable:hover {
+  padding-left: 10px;
+  background: rgba(0, 0, 0, 0.015);
+}
+
+#kanso-landing .menu-link-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#kanso-landing .menu-link-note {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--landing-muted);
+}
+
+#kanso-landing .menu-link:focus-visible {
+  outline: 2px solid var(--landing-ink);
+  outline-offset: -3px;
+}
+
+#kanso-landing .menu-link svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+}
+
+#kanso-landing .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(38px, 6vh, 56px);
+}
+
+#kanso-landing .kanso-landing-main.menu-open .actions {
+  margin-top: clamp(28px, 4vh, 42px);
+}
+
+#kanso-landing .social-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+
+#kanso-landing .social-toggle {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #171717;
+  border-radius: 50%;
+  color: #111111;
+  background: #ffffff;
+  cursor: pointer;
+  transition: color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+#kanso-landing .social-toggle:hover,
+#kanso-landing .social-toggle[aria-expanded="true"] {
+  color: #ffffff;
+  background: #111111;
+  transform: translateY(-1px);
+}
+
+#kanso-landing .social-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#kanso-landing .social-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 0;
+}
+
+#kanso-landing .social-links[hidden] {
+  display: none !important;
+}
+
+#kanso-landing .social-item {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(17, 17, 17, 0.28);
+  border-radius: 50%;
+  color: #111111;
+  background: #ffffff;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px) scale(0.88);
+  animation: kanso-social-pop 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#kanso-landing .social-item:hover:not(:disabled) {
+  color: #ffffff;
+  background: #111111;
+  border-color: #111111;
+}
+
+#kanso-landing .social-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+#kanso-landing .social-item svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#kanso-landing .social-item:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+#kanso-landing .social-item:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+#kanso-landing .social-item:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+#kanso-landing .social-item:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+@keyframes kanso-social-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.88);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#kanso-landing .social-item:focus-visible,
+#kanso-landing .social-toggle:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 4px;
+}
+
+#kanso-landing .action {
+  min-width: 132px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--landing-ink);
+  padding: 0 24px;
+  color: var(--landing-ink);
+  background: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+#kanso-landing .action.primary {
+  color: #ffffff;
+  background: #111111;
+}
+
+#kanso-landing .action:hover {
+  color: #ffffff;
+  background: #444444;
+  border-color: #444444;
+}
+
+#kanso-landing .action:focus-visible,
+#kanso-landing .track:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 4px;
+}
+
+@media (max-width: 560px) {
+  #kanso-landing .kanso-landing-main {
+    width: min(100% - 32px, 440px);
+    padding: 28px 0;
+  }
+  #kanso-landing .brand {
+    font-size: 42px;
+  }
+  #kanso-landing .tagline {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  #kanso-landing .landing-view,
+  #kanso-landing .jft-view {
+    margin-top: 54px;
+  }
+  #kanso-landing .track {
+    min-height: 126px;
+    gap: 10px;
+  }
+  #kanso-landing .menu-link {
+    min-height: 48px;
+    font-size: 13px;
+  }
+  #kanso-landing .menu-list {
+    max-height: 52vh;
+  }
+  #kanso-landing .jft-head {
+    margin-bottom: 16px;
+  }
+  #kanso-landing .kanso-landing-main.menu-open .actions {
+    margin-top: 30px;
+  }
+  #kanso-landing .track svg {
+    width: 29px;
+    height: 29px;
+  }
+  #kanso-landing .track span {
+    font-size: 13px;
+  }
+  #kanso-landing .actions {
+    margin-top: 42px;
+    width: 100%;
+  }
+  #kanso-landing .action {
+    min-width: 0;
+    flex: 1;
+  }
+  #kanso-landing .social-dock {
+    margin-top: 16px;
+  }
+  #kanso-landing .social-links {
+    gap: 10px;
+    margin-top: 12px;
+  }
+  #kanso-landing .social-toggle,
+  #kanso-landing .social-item {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) {
+  #kanso-landing .kanso-landing-main {
+    padding: 18px 0;
+  }
+  #kanso-landing .landing-view,
+  #kanso-landing .jft-view {
+    margin-top: 28px;
+  }
+  #kanso-landing .track {
+    min-height: 112px;
+  }
+  #kanso-landing .menu-link {
+    min-height: 42px;
+  }
+  #kanso-landing .menu-list {
+    max-height: 46vh;
+  }
+  #kanso-landing .actions {
+    margin-top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #kanso-landing *,
+  #kanso-landing *::before,
+  #kanso-landing *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

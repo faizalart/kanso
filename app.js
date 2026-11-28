@@ -382,6 +382,7 @@ const I18N = {
     navBank: 'Bank Soal',
     navHistory: 'Riwayat',
     navStudy: 'Study List',
+    navProfile: 'Profil & Pengaturan',
     studyPageDesc: 'Kumpulan soal yang ditandai selama ujian untuk dipelajari kembali.',
     studyAddTooltip: 'Tambahkan ke Study List',
     studyRemoveTooltip: 'Hapus dari Study List',
@@ -654,6 +655,7 @@ const I18N = {
     navSetup: 'Mock Test',
     navBank: 'Question Bank',
     navHistory: 'History',
+    navProfile: 'Profile & Settings',
     navBackup: 'Backup',
     pageExam: 'SSW PM Exam Screen',
     pageResult: 'Exam Result',
@@ -954,6 +956,7 @@ const I18N = {
     studyExamNoValidQuestions: '試験を開始できる有効な問題が学習リストにありません。',
     studyExamStartedToast: '学習リストの試験セッションを開始しました。',
     studyExamPkgTitle: '学習リスト問題集',
+    navProfile: 'プロフィール・設定',
     navBackup: 'バックアップ',
     pageExam: 'SSW PM 試験画面',
     pageResult: '試験結果',
@@ -1449,7 +1452,7 @@ function resetExamShortcuts() {
 }
 
 const state = {
-  page: 'home',
+  page: 'landing',
   lang: loadLang(),
   mapHidden: loadMapHidden(),
   questions: [],
@@ -1516,17 +1519,19 @@ function t(key) {
 
 function pageLabel(page) {
   const map = {
+    landing: 'KANSO.',
     home: t('navHome'),
     setup: t('navSetup'),
     bank: t('navBank'),
     history: t('navHistory'),
     study: t('navStudy'),
+    profile: t('navProfile') || 'Profil',
     backup: t('navBackup'),
     exam: t('pageExam'),
     result: t('pageResult'),
     review: t('pageReview')
   };
-  return map[page] || 'SSW PM Mock Test';
+  return map[page] || 'KANSO';
 }
 
 const FLAG_ICONS = {
@@ -1560,6 +1565,7 @@ function updateShellLanguage() {
     bank: t('navBank'),
     history: t('navHistory'),
     study: t('navStudy'),
+    profile: t('navProfile') || 'Profil',
     backup: t('navBackup')
   };
   $$('.nav-item').forEach(btn => {
@@ -2197,6 +2203,24 @@ async function go(page) {
   state.page = page;
   state.examSettingsOpen = false;
   closeModal();
+  const landingEl = $('#kanso-landing');
+  const appEl = $('#app');
+  if (page === 'landing') {
+    state.practiceRevealAnswer = false;
+    lastExamMapSessionId = null;
+    document.body.classList.remove('exam-mode');
+    document.documentElement.classList.remove('in-exam');
+    cleanupFullscreen();
+    $('#sidebar')?.classList.remove('sidebar-open');
+    document.body.classList.add('landing-mode');
+    if (landingEl) landingEl.hidden = false;
+    if (appEl) appEl.hidden = true;
+    render();
+    return;
+  }
+  document.body.classList.remove('landing-mode');
+  if (landingEl) landingEl.hidden = true;
+  if (appEl) appEl.hidden = false;
   if (page === 'exam') {
     window.scrollTo(0, 0);
     if (document.documentElement) document.documentElement.scrollTop = 0;
@@ -2211,7 +2235,7 @@ async function go(page) {
     cleanupFullscreen();
   }
   render();
-  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  $('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
   updateShellLanguage();
   $('#sidebar').classList.remove('sidebar-open');
   if (page === 'exam') {
@@ -2224,6 +2248,23 @@ async function go(page) {
 }
 
 function render() {
+  const landingEl = $('#kanso-landing');
+  const appEl = $('#app');
+  if (state.page === 'landing') {
+    state.practiceRevealAnswer = false;
+    lastExamMapSessionId = null;
+    document.body.classList.remove('exam-mode');
+    document.documentElement.classList.remove('in-exam');
+    cleanupFullscreen();
+    $('#sidebar')?.classList.remove('sidebar-open');
+    document.body.classList.add('landing-mode');
+    if (landingEl) landingEl.hidden = false;
+    if (appEl) appEl.hidden = true;
+    return;
+  }
+  document.body.classList.remove('landing-mode');
+  if (landingEl) landingEl.hidden = true;
+  if (appEl) appEl.hidden = false;
   if (state.page !== 'exam') {
     state.practiceRevealAnswer = false;
     lastExamMapSessionId = null;
@@ -2238,6 +2279,7 @@ function render() {
   else if (state.page === 'bank') renderBank();
   else if (state.page === 'history') renderHistory();
   else if (state.page === 'study') renderStudy();
+  else if (state.page === 'profile') renderProfile();
   else if (state.page === 'backup') renderBackup();
   else if (state.page === 'exam') renderExam();
   else if (state.page === 'result') renderResult();
@@ -2311,12 +2353,34 @@ function renderHome() {
   const ready = activeQuestions().length;
   const packages = getAvailablePackages();
   const inProgress = state.sessions.find(s => s.status === 'in_progress');
+  const isValidActiveSession = inProgress &&
+    inProgress.questions &&
+    inProgress.questions.length > 0 &&
+    (!inProgress.deadline || inProgress.deadline > Date.now()) &&
+    !inProgress.completed;
+
   const completedSessions = [...state.sessions]
     .filter(s => s.status !== 'in_progress')
     .sort((a, b) => (b.endedAt || b.startedAt || 0) - (a.endedAt || a.startedAt || 0));
   const latest = completedSessions.slice(0, 5);
   const loc = t('locale');
   const lang = state.lang || 'id';
+  const profile = state.candidateProfile || { name: 'Kandidat KANSO', targetTrack: 'ssw-pm', targetDate: null, language: lang };
+
+  let targetCountdown = '';
+  if (profile.targetDate) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(profile.targetDate);
+    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays > 0) {
+      targetCountdown = lang === 'ja' ? `あと${diffDays}日` : lang === 'en' ? `${diffDays} days left` : `T-${diffDays} hari`;
+    } else if (diffDays === 0) {
+      targetCountdown = lang === 'ja' ? '本日試験日' : lang === 'en' ? 'Exam today' : 'Hari H Ujian';
+    } else {
+      targetCountdown = lang === 'ja' ? '試験日経過' : lang === 'en' ? 'Completed' : 'Selesai';
+    }
+  }
 
   const kunciPackages = packages.filter(p => String(p.id).startsWith('ssw-pm-kunci-ujian-'));
   const bonusPackages = packages.filter(p => !String(p.id).startsWith('ssw-pm-kunci-ujian-'));
@@ -2329,9 +2393,25 @@ function renderHome() {
 
   const copy = lang === 'ja'
     ? {
-      kicker: '特定技能1号・飲食料品製造業',
-      title: '飲食料品製造業 技能測定試験',
-      spec: 'CBT基準 · 40問 · 70分 · 150点満点',
+      kicker: 'KANSO · 集中を極める',
+      greeting: 'こんにちは',
+      subtitle: '特定技能1号・JFT-Basic A2 統合日本語学習・試験プラットフォーム',
+      editProfileLink: '設定',
+      editProfileTitle: 'プロフィール設定',
+      tracksHeading: '試験・学習トラック',
+      tracksMeta: '2トラック対応',
+      badgeActive: '実施中',
+      badgeUpcoming: '準備中',
+      sswTitle: 'SSW 食品製造業',
+      sswNative: '特定技能1号・飲食料品製造業 技能測定試験',
+      sswSpec: 'CBT基準 · 40問 · 70分 · 150点満点',
+      sswDesc: '飲食料品製造業のプロメトリック/JPF公式CBTシミュレーション。タイマー、150点満点評価、対話型ふりがな、本番準拠UIを完全搭載。',
+      jftTitle: 'JFT-Basic A2',
+      jftNative: '国際交流基金日本語基礎テスト',
+      jftSpec: 'CEFR A2準拠 · 4分野 · 約50問 · 60分',
+      jftDesc: '特定技能制度の日本語能力判定のための国際交流基金公式テスト。文字・語彙、会話・表現、聴解、読解の4分野に対応。',
+      jftNote: '※ JFT-Basic CBTモジュールは次期KANSOアップデートにて実装予定です。',
+      jftOfficialLink: '国際交流基金 公式案内',
       startExam: '模擬試験を開始',
       startPractice: '時間無制限で練習',
       startCustom: 'カスタム設定',
@@ -2363,9 +2443,25 @@ function renderHome() {
     }
     : lang === 'en'
       ? {
-        kicker: '特定技能1号・飲食料品製造業',
-        title: 'Food & Beverage Manufacturing Exam',
-        spec: 'CBT Standard · 40 questions · 70 minutes · 150 points',
+        kicker: 'KANSO · FOCUS ON WHAT MATTERS',
+        greeting: 'Welcome back',
+        subtitle: 'Unified Japanese language and specialized skills examination platform.',
+        editProfileLink: 'Settings',
+        editProfileTitle: 'Candidate Profile Settings',
+        tracksHeading: 'Examination Tracks',
+        tracksMeta: '2 Tracks available',
+        badgeActive: 'Active',
+        badgeUpcoming: 'Upcoming',
+        sswTitle: 'SSW Food Manufacturing',
+        sswNative: '特定技能1号・飲食料品製造業 技能測定試験',
+        sswSpec: 'CBT Standard · 40 questions · 70 minutes · 150 points',
+        sswDesc: 'Official Prometric/JPF CBT simulation for Food & Beverage Manufacturing. Complete with countdown timer, 150-point scoring, and interactive furigana.',
+        jftTitle: 'JFT-Basic A2',
+        jftNative: '国際交流基金日本語基礎テスト',
+        jftSpec: 'CEFR A2 Standard · 4 Sections · ~50 questions · 60 minutes',
+        jftDesc: 'Official Japan Foundation Japanese-Language Basic Test evaluating communication proficiency for Specified Skilled Workers. Covers Script/Vocab, Conversation, Listening, and Reading.',
+        jftNote: 'Note: JFT-Basic examination engine is scheduled for the next KANSO release.',
+        jftOfficialLink: 'Official JPF Information',
         startExam: 'Start Mock Test',
         startPractice: 'Untimed Practice',
         startCustom: 'Custom Simulation',
@@ -2396,9 +2492,25 @@ function renderHome() {
         utilBackup: 'Backup & Restore'
       }
       : {
-        kicker: '特定技能1号・飲食料品製造業',
-        title: 'Simulasi Ujian Pengolahan Makanan',
-        spec: 'Standar CBT · 40 soal · 70 menit · 150 poin',
+        kicker: 'KANSO · FOKUS PADA HAL UTAMA',
+        greeting: 'Selamat Datang',
+        subtitle: 'Platform terpadu persiapan dan simulasi ujian bahasa Jepang & keterampilan spesifik.',
+        editProfileLink: 'Pengaturan',
+        editProfileTitle: 'Pengaturan Profil Kandidat',
+        tracksHeading: 'Jalur Ujian & Pembelajaran',
+        tracksMeta: '2 Jalur Tersedia',
+        badgeActive: 'Aktif',
+        badgeUpcoming: 'Segera Hadir',
+        sswTitle: 'SSW Pengolahan Makanan',
+        sswNative: '特定技能1号・飲食料品製造業 技能測定試験',
+        sswSpec: 'Standar CBT · 40 Soal · 70 Menit · 150 Poin',
+        sswDesc: 'Simulasi resmi standar Prometric/JPF untuk bidang Pengolahan Makanan (Food & Beverage Manufacturing). Dilengkapi timer ujian, penilaian berbobot 150 poin, dan furigana kanji interaktif.',
+        jftTitle: 'JFT-Basic A2',
+        jftNative: '国際交流基金日本語基礎テスト',
+        jftSpec: 'Standar CEFR A2 · 4 Bagian · ~50 Soal · 60 Menit',
+        jftDesc: 'Tes Bahasa Jepang Dasar resmi dari The Japan Foundation untuk pemenuhan syarat kerja Specified Skilled Worker (SSW). Mencakup Huruf/Kotoba, Percakapan, Pendengaran, dan Bacaan.',
+        jftNote: 'Catatan: Modul CBT JFT-Basic A2 sedang dipersiapkan untuk pembaruan KANSO berikutnya.',
+        jftOfficialLink: 'Informasi Resmi JPF',
         startExam: 'Mulai Mock Test',
         startPractice: 'Latihan Tanpa Timer',
         startCustom: 'Simulasi Kustom',
@@ -2430,8 +2542,8 @@ function renderHome() {
       };
 
   view.innerHTML = `
-    <div class="home-dashboard">
-      ${inProgress && state.settings.resumeInterrupted ? `
+    <div class="home-dashboard" id="page-home">
+      ${isValidActiveSession && state.settings.resumeInterrupted ? `
         <section class="hd-resume-banner" aria-label="${esc(copy.resumeTag)}">
           <div class="hd-resume-info">
             <span class="hd-resume-dot" aria-hidden="true"></span>
@@ -2444,15 +2556,64 @@ function renderHome() {
       ` : ''}
 
       <header class="hd-hero" aria-labelledby="hd-main-title">
-        <p class="hd-kicker">${esc(copy.kicker)}</p>
-        <h1 id="hd-main-title" class="hd-title">${esc(copy.title)}</h1>
-        <p class="hd-spec">${esc(copy.spec)}</p>
-        <div class="hd-actions">
-          <button type="button" class="hd-btn hd-btn-primary" data-action="quick-start-kunci1">${esc(copy.startExam)}</button>
-          <button type="button" class="hd-btn hd-btn-secondary" data-action="quick-practice-kunci1">${esc(copy.startPractice)}</button>
-          <button type="button" class="hd-btn hd-btn-ghost" data-action="quick-custom">${esc(copy.startCustom)}</button>
+        <div class="hd-hero-topline">
+          <p class="hd-kicker">${esc(copy.kicker)}</p>
+          <div class="hd-hero-goal-badge" data-page="profile" title="${esc(copy.editProfileTitle)}" role="button" tabindex="0">
+            <span class="hd-goal-dot" aria-hidden="true"></span>
+            <span class="hd-goal-track">${esc(profile.targetTrack === 'jft-a2' ? 'JFT-Basic A2' : 'SSW Food Manufacturing')}</span>
+            ${targetCountdown ? `<span class="hd-goal-sep" aria-hidden="true">·</span><span class="hd-goal-countdown">${esc(targetCountdown)}</span>` : ''}
+            <span class="hd-goal-edit">${esc(copy.editProfileLink)} →</span>
+          </div>
         </div>
+        <h1 id="hd-main-title" class="hd-title">${esc(copy.greeting)}, ${esc(profile.name)}</h1>
+        <p class="hd-spec">${esc(copy.subtitle)}</p>
       </header>
+
+      <section class="hd-section hd-track-section" aria-labelledby="hd-tracks-heading">
+        <div class="hd-section-head">
+          <div class="hd-section-title-group">
+            <h2 id="hd-tracks-heading" class="hd-section-title">${esc(copy.tracksHeading)}</h2>
+            <span class="hd-section-meta">${esc(copy.tracksMeta)}</span>
+          </div>
+        </div>
+
+        <div class="hd-track-grid">
+          <!-- Active Track: SSW Food Manufacturing -->
+          <div class="hd-track-card is-active">
+            <div class="hd-track-top">
+              <span class="hd-track-badge is-active">${esc(copy.badgeActive)}</span>
+              <span class="hd-track-code">SSW-PM</span>
+            </div>
+            <h3 class="hd-track-name">${esc(copy.sswTitle)}</h3>
+            <p class="hd-track-native">${esc(copy.sswNative)}</p>
+            <p class="hd-track-spec">${esc(copy.sswSpec)}</p>
+            <p class="hd-track-desc">${esc(copy.sswDesc)}</p>
+            <div class="hd-track-actions">
+              <button type="button" class="hd-btn hd-btn-primary" data-action="quick-start-kunci1">${esc(copy.startExam)}</button>
+              <button type="button" class="hd-btn hd-btn-secondary" data-action="quick-practice-kunci1">${esc(copy.startPractice)}</button>
+              <button type="button" class="hd-btn hd-btn-ghost" data-page="setup">${esc(copy.utilSetup)}</button>
+            </div>
+          </div>
+
+          <!-- Upcoming Track: JFT-Basic A2 -->
+          <div class="hd-track-card is-upcoming">
+            <div class="hd-track-top">
+              <span class="hd-track-badge is-upcoming">${esc(copy.badgeUpcoming)}</span>
+              <span class="hd-track-code">JFT-A2</span>
+            </div>
+            <h3 class="hd-track-name">${esc(copy.jftTitle)}</h3>
+            <p class="hd-track-native">${esc(copy.jftNative)}</p>
+            <p class="hd-track-spec">${esc(copy.jftSpec)}</p>
+            <p class="hd-track-desc">${esc(copy.jftDesc)}</p>
+            <div class="hd-track-upcoming-wrap">
+              <p class="hd-track-note">${esc(copy.jftNote)}</p>
+              <div class="hd-track-actions">
+                <a href="https://www.jpf.go.jp/jft-basic/" target="_blank" rel="noopener noreferrer" class="hd-btn hd-btn-outline">${esc(copy.jftOfficialLink)} ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="hd-section hd-library" aria-labelledby="hd-pkg-heading">
         <div class="hd-section-head">
@@ -8051,7 +8212,33 @@ document.addEventListener('submit', async e => {
   }
 });
 
+
 $('#mobile-menu')?.addEventListener('click', () => $('#sidebar').classList.toggle('sidebar-open'));
+$('#sidebar-backdrop')?.addEventListener('click', () => $('#sidebar').classList.remove('sidebar-open'));
+
+// KANSO Event Bus
+window.addEventListener('kanso:navigate', (e) => {
+  if (e.detail?.view) go(e.detail.view);
+});
+window.addEventListener('kanso:lang-changed', (e) => {
+  if (e.detail?.lang) setLanguage(e.detail.lang);
+});
+window.addEventListener('kanso:profile-updated', (e) => {
+  if (e.detail?.profile) {
+    state.candidateProfile = e.detail.profile;
+    if (state.setup) state.setup.candidateName = e.detail.profile.name;
+  }
+});
+window.addEventListener('kanso:resume-session', async (e) => {
+  const sessionId = e.detail?.sessionId;
+  if (sessionId) {
+    const s = await get('sessions', sessionId);
+    if (s) {
+      state.currentSession = s;
+      await resumeExam();
+    }
+  }
+});
 
 if (typeof window !== 'undefined') {
   window.put = put;
@@ -8073,6 +8260,9 @@ if (typeof window !== 'undefined') {
   window.getSelectiveOptionState = getSelectiveOptionState;
   window.getOptionKey = getOptionKey;
   window.toggleSelectiveTrans = toggleSelectiveTrans;
+  window.KANSO_TRACKS = KANSO_TRACKS;
+  window.getCandidateProfile = getCandidateProfile;
+  window.saveCandidateProfile = saveCandidateProfile;
   window.resetSelectiveTranslationOverrides = resetSelectiveTranslationOverrides;
   window.setKotobaData = setKotobaData;
   window.ensureKotobaDataLoaded = ensureKotobaDataLoaded;
@@ -8241,15 +8431,419 @@ function initSwipeNavigation() {
   document.addEventListener('touchcancel', onTouchCancel, { passive: true });
 }
 
+
+// ==========================================================================
+// KANSO CORE PLATFORM FOUNDATIONS (SPEC-011)
+// ==========================================================================
+
+const KANSO_TRACKS = {
+  'ssw-pm': {
+    id: 'ssw-pm',
+    nameJa: '特定技能1号・飲食料品製造業',
+    nameId: 'SSW Pengolahan Makanan (SSW Food Manufacturing)',
+    nameEn: 'SSW Food Manufacturing',
+    status: 'active',
+    durationMinutes: 70,
+    questionCount: 40,
+    sections: [{ id: 'core', titleJa: '総合試験', titleId: 'Ujian Komprehensif', approxCount: 40 }],
+    scoringModel: 'weighted-150',
+    descriptionId: 'Simulasi ujian mandiri Pekerja Berketerampilan Spesifik (Tokutei Gino) bidang industri manufaktur makanan dan minuman.',
+    officialUrl: 'https://otaff.or.jp/'
+  },
+  'jft-a2': {
+    id: 'jft-a2',
+    nameJa: '国際交流基金日本語基礎テスト (JFT-Basic)',
+    nameId: 'JFT-Basic A2 (Japan Foundation Test for Basic Japanese)',
+    nameEn: 'JFT-Basic A2',
+    status: 'upcoming',
+    durationMinutes: 60,
+    questionCount: 50,
+    sections: [
+      { id: 'vocab', titleJa: '文字と語彙', titleId: 'Huruf & Kosakata', approxCount: 12 },
+      { id: 'expr', titleJa: '会話と表現', titleId: 'Percakapan & Ungkapan', approxCount: 12 },
+      { id: 'listen', titleJa: '聴解', titleId: 'Pendengaran (Listening)', approxCount: 12 },
+      { id: 'read', titleJa: '読解', titleId: 'Pemahaman Bacaan', approxCount: 12 }
+    ],
+    scoringModel: 'raw-diagnostic',
+    descriptionId: 'Standar kemahiran bahasa Jepang untuk pekerja SSW Tokutei Gino 1 (Level A2). Modul ujian sedang disiapkan.',
+    officialUrl: 'https://www.jpf.go.jp/jft-basic/'
+  }
+};
+
+const DEFAULT_CANDIDATE_PROFILE = {
+  name: 'Kandidat KANSO',
+  targetTrack: 'ssw-pm',
+  targetDate: null,
+  language: 'id',
+  updatedAt: Date.now()
+};
+
+async function getCandidateProfile() {
+  try {
+    const p = await get('meta', 'candidateProfile');
+    return p ? { ...DEFAULT_CANDIDATE_PROFILE, ...p } : { ...DEFAULT_CANDIDATE_PROFILE };
+  } catch {
+    return { ...DEFAULT_CANDIDATE_PROFILE };
+  }
+}
+
+async function saveCandidateProfile(profile) {
+  const current = await getCandidateProfile();
+  const updated = {
+    ...current,
+    ...profile,
+    name: String(profile?.name ?? current.name).trim().slice(0, 50) || 'Kandidat KANSO',
+    updatedAt: Date.now()
+  };
+  await put('meta', { key: 'candidateProfile', ...updated });
+  state.candidateProfile = updated;
+  window.dispatchEvent(new CustomEvent('kanso:profile-updated', { detail: { profile: updated } }));
+  return updated;
+}
+
+async function renderProfile() {
+  const profile = await getCandidateProfile();
+  const track = KANSO_TRACKS[profile.targetTrack] || KANSO_TRACKS['ssw-pm'];
+  const lang = state.lang || 'id';
+
+  let targetCountdown = '';
+  if (profile.targetDate) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(profile.targetDate);
+    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays > 0) {
+      targetCountdown = lang === 'ja' ? `あと${diffDays}日` : lang === 'en' ? `${diffDays} days left` : `T-${diffDays} hari`;
+    } else if (diffDays === 0) {
+      targetCountdown = lang === 'ja' ? '本日試験日' : lang === 'en' ? 'Exam today' : 'Hari H Ujian';
+    } else {
+      targetCountdown = lang === 'ja' ? '試験日経過' : lang === 'en' ? 'Completed' : 'Selesai';
+    }
+  }
+
+  const pCopy = lang === 'ja'
+    ? {
+      kicker: 'KANSO · 受験者設定',
+      title: 'プロフィール & 設定',
+      desc: '学習目標、対象試験トラック、およびローカル環境の設定を管理します。',
+      cardHeading: '受験者ステータス',
+      avatarInitial: (profile.name || 'K').charAt(0).toUpperCase(),
+      activeTrackLabel: 'アクティブトラック',
+      targetDateLabel: '目標試験日',
+      noDateSet: '未設定',
+      storageLabel: 'IndexedDB ローカル保存 (オフライン完結)',
+      formNameLabel: '氏名・ニックネーム',
+      formNamePlaceholder: '例: Faiz',
+      formTrackLabel: '目標試験トラック',
+      formTrackSsw: '特定技能1号・飲食料品製造業 — 実施中',
+      formTrackJft: 'JFT-Basic A2 (国際交流基金) — 準備中',
+      formDateLabel: '試験予定日（任意）',
+      formLangLabel: '表示言語',
+      btnSave: 'プロフィールを保存',
+      btnBack: 'ホームへ戻る',
+      toastSaved: 'プロフィールをローカルに保存しました。',
+      toastNameRequired: '名前を入力してください（1〜50文字）。'
+    }
+    : lang === 'en'
+      ? {
+        kicker: 'KANSO · CANDIDATE PROFILE',
+        title: 'Profile & Settings',
+        desc: 'Manage your study goals, target examination track, and local preferences.',
+        cardHeading: 'Candidate Overview',
+        avatarInitial: (profile.name || 'K').charAt(0).toUpperCase(),
+        activeTrackLabel: 'Active Track',
+        targetDateLabel: 'Target Exam Date',
+        noDateSet: 'Not set',
+        storageLabel: 'IndexedDB Local Storage (100% Offline)',
+        formNameLabel: 'Candidate Display Name',
+        formNamePlaceholder: 'e.g. Faiz',
+        formTrackLabel: 'Target Examination Track',
+        formTrackSsw: 'SSW Food Manufacturing — Active',
+        formTrackJft: 'JFT-Basic A2 — Upcoming',
+        formDateLabel: 'Target Exam Date (Optional)',
+        formLangLabel: 'Interface Language',
+        btnSave: 'Save Profile',
+        btnBack: 'Back to Home',
+        toastSaved: 'Candidate profile saved successfully.',
+        toastNameRequired: 'Please enter a valid candidate name (1-50 characters).'
+      }
+      : {
+        kicker: 'KANSO · PROFIL KANDIDAT',
+        title: 'Profil & Pengaturan',
+        desc: 'Kelola identitas belajar, target jalur ujian, dan preferensi akun lokal Anda.',
+        cardHeading: 'Ikhtisar Kandidat',
+        avatarInitial: (profile.name || 'K').charAt(0).toUpperCase(),
+        activeTrackLabel: 'Jalur Aktif',
+        targetDateLabel: 'Target Tanggal Ujian',
+        noDateSet: 'Belum diatur',
+        storageLabel: 'IndexedDB v2 (Penyimpanan Lokal Offline)',
+        formNameLabel: 'Nama Kandidat / Peserta',
+        formNamePlaceholder: 'Contoh: Faiz',
+        formTrackLabel: 'Target Jalur Ujian',
+        formTrackSsw: 'SSW Food Manufacturing (特定技能1号・飲食料品製造業) — Aktif',
+        formTrackJft: 'JFT-Basic A2 (国際交流基金日本語基礎テスト) — Modul Mendatang',
+        formDateLabel: 'Target Tanggal Ujian (Opsional)',
+        formLangLabel: 'Bahasa Antarmuka',
+        btnSave: 'Simpan Profil',
+        btnBack: 'Kembali ke Beranda',
+        toastSaved: 'Profil kandidat berhasil disimpan secara lokal.',
+        toastNameRequired: 'Nama kandidat wajib diisi (1-50 karakter).'
+      };
+
+  view.innerHTML = `
+    <div class="zen-page zen-profile-page" id="page-profile">
+      ${pageHead(
+        pCopy.kicker,
+        esc(pCopy.title),
+        esc(pCopy.desc)
+      )}
+
+      <div class="zen-profile-layout">
+        <aside class="zen-profile-card">
+          <div class="zen-profile-avatar" aria-hidden="true">
+            ${esc(pCopy.avatarInitial)}
+          </div>
+          <div class="zen-profile-header">
+            <h3 class="zen-profile-name">${esc(profile.name)}</h3>
+            <p class="zen-profile-status">${esc(pCopy.storageLabel)}</p>
+          </div>
+          <div class="zen-profile-meta-pills">
+            <div class="zen-profile-pill">
+              <span class="zen-profile-pill-lbl">${esc(pCopy.activeTrackLabel)}</span>
+              <strong class="zen-profile-pill-val">${esc(profile.targetTrack === 'jft-a2' ? 'JFT-Basic A2' : 'SSW Food Manufacturing')}</strong>
+            </div>
+            <div class="zen-profile-pill">
+              <span class="zen-profile-pill-lbl">${esc(pCopy.targetDateLabel)}</span>
+              <strong class="zen-profile-pill-val">${esc(profile.targetDate ? `${profile.targetDate}${targetCountdown ? ` (${targetCountdown})` : ''}` : pCopy.noDateSet)}</strong>
+            </div>
+          </div>
+        </aside>
+
+        <section class="zen-profile-form-wrap">
+          <form id="profile-form" class="zen-profile-form">
+            <div class="zen-profile-group">
+              <label for="profile-name-input" class="zen-profile-label">${esc(pCopy.formNameLabel)}</label>
+              <input
+                type="text"
+                id="profile-name-input"
+                class="zen-profile-input"
+                value="${esc(profile.name)}"
+                maxlength="50"
+                placeholder="${esc(pCopy.formNamePlaceholder)}"
+                required
+              />
+            </div>
+
+            <div class="zen-profile-group">
+              <label for="profile-track-select" class="zen-profile-label">${esc(pCopy.formTrackLabel)}</label>
+              <select id="profile-track-select" class="zen-profile-select">
+                <option value="ssw-pm" ${profile.targetTrack === 'ssw-pm' ? 'selected' : ''}>${esc(pCopy.formTrackSsw)}</option>
+                <option value="jft-a2" ${profile.targetTrack === 'jft-a2' ? 'selected' : ''}>${esc(pCopy.formTrackJft)}</option>
+              </select>
+            </div>
+
+            <div class="zen-profile-group">
+              <label for="profile-date-input" class="zen-profile-label">${esc(pCopy.formDateLabel)}</label>
+              <input
+                type="date"
+                id="profile-date-input"
+                class="zen-profile-input"
+                value="${esc(profile.targetDate || '')}"
+              />
+            </div>
+
+            <div class="zen-profile-group">
+              <label for="profile-lang-select" class="zen-profile-label">${esc(pCopy.formLangLabel)}</label>
+              <select id="profile-lang-select" class="zen-profile-select">
+                <option value="id" ${state.lang === 'id' ? 'selected' : ''}>🇮🇩 Bahasa Indonesia</option>
+                <option value="en" ${state.lang === 'en' ? 'selected' : ''}>🇬🇧 English</option>
+                <option value="ja" ${state.lang === 'ja' ? 'selected' : ''}>🇯🇵 日本語</option>
+              </select>
+            </div>
+
+            <div class="zen-profile-actions">
+              <button type="submit" class="button button-primary zen-profile-btn-save">${esc(pCopy.btnSave)}</button>
+              <button type="button" class="button button-outline zen-profile-btn-back" data-page="home">${esc(pCopy.btnBack)}</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  `;
+
+  const form = $('#profile-form');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = $('#profile-name-input');
+      const trackSelect = $('#profile-track-select');
+      const dateInput = $('#profile-date-input');
+      const langSelect = $('#profile-lang-select');
+
+      const trimmedName = String(nameInput?.value || '').trim().slice(0, 50);
+      if (!trimmedName) {
+        toast(pCopy.toastNameRequired, 'error');
+        nameInput?.focus();
+        return;
+      }
+
+      const selectedTrack = trackSelect?.value === 'jft-a2' ? 'jft-a2' : 'ssw-pm';
+      const selectedDate = dateInput?.value || null;
+      const selectedLang = ['id', 'en', 'ja'].includes(langSelect?.value) ? langSelect.value : state.lang;
+
+      const updated = await saveCandidateProfile({
+        name: trimmedName,
+        targetTrack: selectedTrack,
+        targetDate: selectedDate,
+        language: selectedLang
+      });
+
+      if (state.setup) {
+        state.setup.candidateName = updated.name;
+      }
+
+      if (selectedLang !== state.lang) {
+        setLanguage(selectedLang);
+      }
+
+      toast(pCopy.toastSaved, 'success');
+      renderProfile();
+    });
+  }
+}
+
+let landingInitialized = false;
+
+function resolveInitialDeepLink() {
+  try {
+    const rawHash = (location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    const queryPage = (new URLSearchParams(location.search).get('page') || '').trim().toLowerCase();
+    const candidate = rawHash || queryPage;
+    if (!candidate) return null;
+    if (candidate === 'ssw') return 'home';
+    const allowed = new Set(['home', 'setup', 'bank', 'study', 'history', 'profile', 'backup']);
+    return allowed.has(candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+function initLandingPage() {
+  if (landingInitialized) return;
+  const root = $('#kanso-landing');
+  if (!root) return;
+  landingInitialized = true;
+
+  const landingView = $('#landing-view');
+  const jftView = $('#jft-view');
+  const mockTestView = $('#mock-test-view');
+  const openJft = $('#open-jft');
+  const openMockTest = $('#open-mock-test');
+  const backHome = $('#back-home');
+  const backJft = $('#back-jft');
+  const landingMain = root.querySelector('.kanso-landing-main');
+  const views = [landingView, jftView, mockTestView].filter(Boolean);
+  const socialToggle = $('#social-toggle');
+  const socialLinks = $('#social-links');
+
+  const SOCIAL_URLS = {
+    personalWhatsApp: 'https://wa.me/6283108564137',
+    communityWhatsApp: 'https://whatsapp.com/channel/0029VbEfKYXCRs1jQp1e6E2A',
+    instagram: 'https://www.instagram.com/faizal_art99/',
+    youtube: 'https://www.youtube.com/@EL-FAIZ99'
+  };
+
+  root.querySelectorAll('[data-social]').forEach((button) => {
+    const url = SOCIAL_URLS[button.dataset.social];
+    if (url) {
+      button.disabled = false;
+      button.addEventListener('click', () => window.open(url, '_blank', 'noopener,noreferrer'));
+    }
+  });
+
+  function setSocialOpen(open) {
+    if (!socialLinks || !socialToggle) return;
+    socialLinks.hidden = !open;
+    socialToggle.setAttribute('aria-expanded', String(open));
+    socialToggle.setAttribute('aria-label', open ? 'Tutup kontak' : 'Buka kontak');
+    if (open) socialLinks.querySelector('button:not(:disabled)')?.focus();
+  }
+
+  socialToggle?.addEventListener('click', () => {
+    setSocialOpen(socialToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!socialToggle || !document.body.classList.contains('landing-mode')) return;
+    if (!event.target.closest('#kanso-landing .social-dock') && socialToggle.getAttribute('aria-expanded') === 'true') {
+      setSocialOpen(false);
+    }
+  });
+
+  function showLandingSubView(targetView, focusTarget) {
+    for (const item of views) item.hidden = item !== targetView;
+    landingMain?.classList.toggle('menu-open', targetView !== landingView);
+    openJft?.setAttribute('aria-expanded', String(targetView !== landingView));
+    if (focusTarget) focusTarget.focus();
+  }
+
+  openJft?.addEventListener('click', () => showLandingSubView(jftView, backHome));
+  backHome?.addEventListener('click', () => showLandingSubView(landingView, openJft));
+  openMockTest?.addEventListener('click', () => showLandingSubView(mockTestView, backJft));
+  backJft?.addEventListener('click', () => showLandingSubView(jftView, openMockTest));
+
+  root.querySelectorAll('[data-landing-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetPage = btn.dataset.landingPage;
+      if (targetPage) go(targetPage);
+    });
+  });
+
+  root.querySelectorAll('[data-jft-unavailable]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const label = btn.dataset.jftUnavailable || 'Menu';
+      toast(`Fitur ${label} untuk JFT-Basic A2 belum tersedia.`, 'info');
+    });
+  });
+
+  root.querySelectorAll('[data-landing-auth]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const label = btn.dataset.landingAuth || 'Akun';
+      toast(`Fitur ${label} belum tersedia. Aplikasi berjalan secara lokal di perangkat Anda.`, 'info');
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !document.body.classList.contains('landing-mode')) return;
+    if (socialToggle?.getAttribute('aria-expanded') === 'true') {
+      setSocialOpen(false);
+      socialToggle.focus();
+    } else if (mockTestView && !mockTestView.hidden) {
+      showLandingSubView(jftView, openMockTest);
+    } else if (jftView && !jftView.hidden) {
+      showLandingSubView(landingView, openJft);
+    }
+  });
+}
+
 async function boot() {
   try {
     initSwipeNavigation();
+    initLandingPage();
+    try { state.candidateProfile = await getCandidateProfile(); } catch {}
     applyExamPrefs();
     updateShellLanguage();
     const seedKunci = (SEED_KUNCI_UJIAN_1?.questions || []).map((q, i) => normalizeExternalQuestion(q, i, 'ssw-pm-kunci-ujian-1', 'Soal Ujian 1 — CBTP Gino1')).filter(Boolean);
     const seedTipe2 = (SEED_SSW_TIPE_2?.questions || []).map((q, i) => normalizeExternalQuestion(q, i, 'ssw-pm-tipe2-nguyen1', 'Latsol Tipe 2 SSW PM — Đề 7 Thực Phẩm GINO1')).filter(Boolean);
     state.questions = [...seedKunci, ...seedTipe2];
-    renderHome();
+
+    const deepLinkPage = resolveInitialDeepLink();
+    if (deepLinkPage) {
+      await go(deepLinkPage);
+    } else {
+      render();
+    }
+
     await initialise();
     await reloadData();
     await ensureKunciUjian1Loaded(false);
@@ -8266,8 +8860,18 @@ async function boot() {
       }
       await reloadData();
     }
+    const validActiveSession = state.sessions.find(s =>
+      s.status === 'in_progress' &&
+      s.questions &&
+      s.questions.length > 0 &&
+      (!s.deadline || s.deadline > Date.now()) &&
+      !s.completed
+    );
+    if (state.page === 'landing' && state.settings.resumeInterrupted && validActiveSession) {
+      await go('home');
+    }
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.register('./sw.js?v=ssw39', { updateViaCache: 'none' }).catch(err => console.warn('Service worker gagal didaftarkan:', err));
+      navigator.serviceWorker.register('./sw.js?v=ssw44').catch(err => console.warn('Service worker gagal didaftarkan:', err));
     }
     state.setup.duration = state.settings.standardDuration || 70;
     state.setup.count = state.settings.standardCount || 40;
